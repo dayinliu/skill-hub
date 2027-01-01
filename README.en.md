@@ -1,34 +1,55 @@
-# skill-hub
+<div align="center">
+  <img src="docs/assets/skillhub.svg" width="100%" alt="SkillHub — Agent skill registry">
+  <h1>A skill registry for your team’s AI agents</h1>
+  <p>Publish SKILL.md with its scripts and assets. Roll back a release or fetch it from the web, Git or CLI.</p>
+  <p>
+    <a href="https://skillhub.dylnn.online/"><strong>Explore the library</strong></a> &nbsp; · &nbsp;
+    <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
+    <a href="#self-hosting">Self-host</a> &nbsp; · &nbsp;
+    <a href="docs/">Design docs</a> &nbsp; · &nbsp;
+    <a href="README.md">简体中文</a>
+  </p>
+  <a href="https://github.com/dayinliu/skill-hub/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/dayinliu/skill-hub/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/License-MIT-00795d"></a>
+  <img alt="Go" src="https://img.shields.io/badge/Go-00ADD8?logo=go&amp;logoColor=white">
+  <img alt="Vue 3" src="https://img.shields.io/badge/Vue_3-35495e?logo=vuedotjs">
+  <img alt="Docker Compose" src="https://img.shields.io/badge/Docker_Compose-1864ab?logo=docker&amp;logoColor=white">
+</div>
 
-[![CI](https://github.com/dayinliu/skill-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/dayinliu/skill-hub/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+<a href="https://skillhub.dylnn.online/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/library-dark.png">
+    <img width="100%" src="docs/assets/library-light.png" alt="SkillHub search and popular skills on the hosted instance">
+  </picture>
+</a>
 
-[简体中文](README.md) | English
+## Quick start
 
-A multi-user hosting platform for agent skill packages (a SKILL.md plus companion scripts/resources): drag-and-drop upload on the web, online preview/editing, version management and rollback, category/tag search, download statistics, favorites/ratings, and leaderboards/recommendations. Three ways to consume a package — download zip/tar.gz from the web, `git clone` (single package + full hub), or a one-command CLI install into your local skills directory.
+Preview [Frontend Design](https://skillhub.dylnn.online/skills/admin/frontend-design) in your browser, or look it up with Python 3.8+. Public skills require no account or third-party packages.
 
-> Design documents live in [`docs/`](docs/): market research · prototype · architecture · technology choices.
+```bash
+git clone https://github.com/dayinliu/skill-hub.git
+cd skill-hub
+python cli/skillhub.py search frontend-design
+python cli/skillhub.py info admin/frontend-design
+```
 
-## Introduction
+Review the files before installing into a directory of your choice. SkillHub stores and distributes packages and [never executes their contents](#security-model).
 
-skill-hub serves both skill authors and agent users:
-
-- **Authors** register, drag-and-drop upload a package (zip/tgz) on the web, edit SKILL.md online and save it as a new version, and can roll back to any historical version;
-- **Users** search by category/tag/keyword, preview files on the web, or fetch packages via git / a one-line CLI command;
-- **The platform** only hosts and distributes — it **never executes** package content (see [Security Model](#security-model)).
+```bash
+python cli/skillhub.py install admin/frontend-design --dir ./skills
+```
 
 ## Features
 
-- Web UI: drag-and-drop upload, online preview/editing, version management and rollback, category/tag search, download statistics, favorites and ratings, leaderboards and recommendations, light/dark responsive theme;
-- Multi-user system: registration/login (Argon2id password hashing), personal access tokens (PAT), my skills and my favorites;
-- Private visibility: packages can be private (visible only to the owner and admins); the hub mirror contains public packages only;
-- Admin console: user management (role/status/password reset/delete), package visibility and deletion, platform statistics;
-- Read-only git gateway: per-package repositories and a `hub.git` aggregate (smart HTTP, anonymous read for public content);
-- CLI: search, info, install, token and server-url management (zero third-party dependencies, Python ≥ 3.8).
+| Find skills | Publish packages | Manage access |
+| --- | --- | --- |
+| **Search** by name, author, category or tag | **Upload** ZIP or TGZ and edit SKILL.md online | **Private packages** stay visible to authors and admins only |
+| **Discover** favorites, ratings and download rankings | **Version** every edit and roll back to a previous release | **Manage** accounts, personal access tokens and platform statistics |
 
 ## Hosted Instance & Getting Packages
 
-Hosted instance: **[https://skillhub.dylnn.online/](https://skillhub.dylnn.online/)**
+These examples use the [public instance](https://skillhub.dylnn.online/). Set `SKILLHUB_URL` to point the CLI at your own server.
 
 ### 1. Web Download
 
@@ -206,6 +227,21 @@ python3 tests/smoke.py [host]   # read-only smoke check against a deployed insta
 
 Convention: **every feature must ship with both unit tests and e2e tests, and all tests must pass before merging**; bug fixes start with a failing regression test. The first e2e run needs Playwright chromium; on restricted networks install it through a mirror: `$env:PLAYWRIGHT_DOWNLOAD_HOST='https://cdn.npmmirror.com/binaries/playwright'; npx playwright install chromium`.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Web["Vue 3"] -->|HTTPS| Proxy["Nginx"]
+    CLI["Python CLI"] -->|HTTPS| Proxy
+    Git["Git"] -->|Smart HTTP| Proxy
+    Proxy -->|/api| API["Go · Gin"]
+    Proxy -->|/git| Gateway["Read-only Git gateway"]
+    API --> DB[("SQLite · FTS5")]
+    API --> Files["Package files"]
+    API --> Mirror["Git mirrors"]
+    Gateway --> Mirror
+```
+
 ## Directory Structure
 
 ```
@@ -231,6 +267,8 @@ tests/           export, deployment and load-test checks, smoke tests and deploy
 ## Contributing
 
 Issues and PRs are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) for the development environment, testing requirements (every feature needs unit and e2e tests; everything green before merge), and commit message style. Please do not open public issues for security problems — use the private disclosure channel in [SECURITY.md](SECURITY.md). The community code of conduct is [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+
+[View star history](https://www.star-history.com/#dayinliu/skill-hub&Date)
 
 ## License
 

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 176" role="img" aria-label="SkillHub • Agent skill registry">
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".35">
+      <stop stop-color="#082c2b"/><stop offset="1" stop-color="#006953"/>
+    </linearGradient>
+    <pattern id="grid" width="84" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 20 42 0 84 20 42 40Z" fill="none" stroke="#76edbf" opacity=".14"/>
+    </pattern>
+    <path id="layer" d="M0 0 62-29 124 0 62 29Z"/>
+  </defs>
+  <rect width="1000" height="176" rx="20" fill="url(#bg)"/>
+  <rect width="1000" height="176" rx="20" fill="url(#grid)"/>
+  <g fill="none" stroke="#70e6ba" stroke-width="2">
+    <path d="M0 60h102l84 40h72M1000 120H894l-84-40h-64" opacity=".65"/>
+    <circle cx="258" cy="100" r="4"/><circle cx="746" cy="80" r="4"/>
+  </g>
+  <g transform="translate(312 65)" stroke-linejoin="round">
+    <g stroke="#7aefc2" stroke-width="2">
+      <use href="#layer" y="46" fill="#084139"/>
+      <use href="#layer" y="23" fill="#00795d"/>
+      <use href="#layer" fill="#83f4c6"/>
+    </g>
+    <path d="M53-8 37 0 53 8M71-8 87 0 71 8M67-13 57 13" stroke="#053e34" stroke-width="4" fill="none"/>
+  </g>
+  <text x="463" y="101" fill="#fff" font-family="Verdana, sans-serif" font-size="63" font-weight="700" letter-spacing="-3">SkillHub</text>
+  <text x="467" y="130" fill="#a6f3d6" font-family="monospace" font-size="14" letter-spacing="3">AGENT SKILL REGISTRY</text>
+</svg>

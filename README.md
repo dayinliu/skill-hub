@@ -1,34 +1,55 @@
-# skill-hub
+<div align="center">
+  <img src="docs/assets/skillhub.svg" width="100%" alt="SkillHub — Agent skill registry">
+  <h1>团队的 Agent 技能库</h1>
+  <p>把 SKILL.md、脚本和资源打成一个包。在线发布和回滚，通过网页、Git 或 CLI 取用。</p>
+  <p>
+    <a href="https://skillhub.dylnn.online/"><strong>在线体验</strong></a> &nbsp; · &nbsp;
+    <a href="#快速开始">快速开始</a> &nbsp; · &nbsp;
+    <a href="#自托管">自托管</a> &nbsp; · &nbsp;
+    <a href="docs/">设计文档</a> &nbsp; · &nbsp;
+    <a href="README.en.md">English</a>
+  </p>
+  <a href="https://github.com/dayinliu/skill-hub/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/dayinliu/skill-hub/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/License-MIT-00795d"></a>
+  <img alt="Go" src="https://img.shields.io/badge/Go-00ADD8?logo=go&amp;logoColor=white">
+  <img alt="Vue 3" src="https://img.shields.io/badge/Vue_3-35495e?logo=vuedotjs">
+  <img alt="Docker Compose" src="https://img.shields.io/badge/Docker_Compose-1864ab?logo=docker&amp;logoColor=white">
+</div>
 
-[![CI](https://github.com/dayinliu/skill-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/dayinliu/skill-hub/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+<a href="https://skillhub.dylnn.online/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/library-dark.png">
+    <img width="100%" src="docs/assets/library-light.png" alt="SkillHub 技能库的搜索框与热门推荐">
+  </picture>
+</a>
 
-简体中文 | [English](README.en.md)
+## 快速开始
 
-多用户 agent 技能包（SKILL.md + 配套脚本/资源目录）托管平台：网页拖拽上传、在线预览/编辑、版本管理与回滚、分类标签搜索、下载统计、收藏评分与榜单推荐；三种取用方式 —— 网页下载 zip/tar.gz、`git clone`（单包 + 全库）、CLI 一条命令安装到本地技能目录。
+打开 [Frontend Design](https://skillhub.dylnn.online/skills/admin/frontend-design) 预览文件，或用 Python 3.8+ 在终端查找这个公开技能。无需注册或安装依赖。
 
-> 设计文档见 [`docs/`](docs/)：市场调研 · 原型设计 · 架构设计 · 技术选型。
+```bash
+git clone https://github.com/dayinliu/skill-hub.git
+cd skill-hub
+python cli/skillhub.py search frontend-design
+python cli/skillhub.py info admin/frontend-design
+```
 
-## 项目简介
+确认内容可信后，安装到指定目录。SkillHub 只托管和分发文件，[不会执行技能包](#安全模型)。
 
-skill-hub 面向 agent 使用者与作者，提供技能包的发布、发现与分发：
-
-- **作者**：注册后在网页拖拽上传技能包（zip/tgz），在线编辑 SKILL.md 并保存为新版本，支持回滚到任意历史版本；
-- **使用者**：按分类/标签/关键词检索，网页预览文件内容，或用 git / CLI 一条命令取用；
-- **平台**：只做托管与分发，**永不执行**技能包内容（见[安全模型](#安全模型)）。
+```bash
+python cli/skillhub.py install admin/frontend-design --dir ./skills
+```
 
 ## 功能特性
 
-- 网页端：拖拽上传、在线预览/编辑、版本管理与回滚、分类标签搜索、下载统计、收藏与评分、榜单与推荐、明暗主题响应式布局；
-- 多用户体系：注册/登录（Argon2id 口令哈希）、个人访问令牌（PAT）、我的技能与我的收藏；
-- 私有可见性：技能包可设为私有（仅作者与管理员可见），全库镜像只含公开技能；
-- 管理后台：用户管理（角色/状态/口令重置/删除）、技能可见性与删除、平台统计；
-- git 只读网关：单技能包仓库与 `hub.git` 全库汇总（smart HTTP，匿名读公开内容）；
-- CLI：搜索、详情、安装、令牌与服务地址管理（零第三方依赖，Python ≥ 3.8）。
+| 发现技能 | 发布技能 | 管理团队 |
+| --- | --- | --- |
+| **搜索** · 按名称、作者、分类和标签筛选 | **发布** · 拖入 ZIP 或 TGZ，在线编辑 SKILL.md | **可见性** · 私有包仅作者和管理员可见 |
+| **收藏** · 查看评分、下载量和推荐榜单 | **版本** · 每次保存生成新版本，随时回滚 | **管理** · 管理账号、访问令牌与平台统计 |
 
 ## 托管实例与获取方式
 
-托管实例：**[https://skillhub.dylnn.online/](https://skillhub.dylnn.online/)**
+以下示例使用[公开实例](https://skillhub.dylnn.online/)。自托管时，可用 `SKILLHUB_URL` 指定 CLI 连接的服务。
 
 ### 1. 网页下载
 
@@ -206,6 +227,21 @@ python3 tests/smoke.py [地址]   # 对已部署实例的只读冒烟检查
 
 约定：**每个功能必须同时具备单元测试与 e2e 测试，全部测试通过才能提交**；修复 bug 先写失败回归测试再修复。e2e 首次运行需安装 Playwright chromium，受限网络可用 `$env:PLAYWRIGHT_DOWNLOAD_HOST='https://cdn.npmmirror.com/binaries/playwright'; npx playwright install chromium` 走镜像。
 
+## 系统架构
+
+```mermaid
+flowchart LR
+    Web["Vue 3"] -->|HTTPS| Proxy["Nginx"]
+    CLI["Python CLI"] -->|HTTPS| Proxy
+    Git["Git"] -->|Smart HTTP| Proxy
+    Proxy -->|/api| API["Go · Gin"]
+    Proxy -->|/git| Gateway["只读 Git 网关"]
+    API --> DB[("SQLite · FTS5")]
+    API --> Files["技能包文件"]
+    API --> Mirror["Git 镜像"]
+    Gateway --> Mirror
+```
+
 ## 目录结构
 
 ```
@@ -231,6 +267,8 @@ tests/           导出、部署和压测防护的单测与端到端测试、只
 ## 贡献
 
 欢迎 Issue 与 PR：开发环境、测试要求（每个功能须有单元与 e2e 测试、全绿才能合并）、提交信息风格见 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请不要开公开 Issue，走 [SECURITY.md](SECURITY.md) 的私密披露渠道。社区行为准则见 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
+
+[查看 Star 趋势](https://www.star-history.com/#dayinliu/skill-hub&Date)
 
 ## 许可证
 
