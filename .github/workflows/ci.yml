@@ -33,7 +33,7 @@ jobs:
           docker build --provenance=false -f deploy/Dockerfile --build-arg GOPROXY=https://proxy.golang.org,direct -t skillhub-app .
           docker build --provenance=false -f deploy/Dockerfile.nginx --build-arg NGINX_CONF=deploy/cloud/nginx.conf -t skillhub-web .
           docker save skillhub-app skillhub-web | gzip -1 > images.tar.gz
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           name: skillhub-images
