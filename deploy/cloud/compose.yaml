@@ -1,0 +1,38 @@
+name: skillhub
+services:
+  app:
+    image: skillhub-app:${VERSION:?required}
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.65
+    # 唯一管理员凭据：运维私有维护 /opt/skillhub/admin.env（600，内容为
+    # BOOTSTRAP_ADMIN_USERNAME / BOOTSTRAP_ADMIN_PASSWORD），与只写 VERSION 的
+    # 版本 .env 相互独立；不入库、不进镜像、发布脚本从不改写。文件缺失时
+    # compose 直接失败；发布脚本在停机前另行校验非空口令。
+    env_file:
+      - ./admin.env
+    environment:
+      GOMAXPROCS: "1"
+      GOMEMLIMIT: 320MiB
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/v1/healthz"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+  web:
+    image: skillhub-web:${VERSION:?required}
+    restart: unless-stopped
+    mem_limit: 96m
+    cpus: 0.25
+    ports:
+      - "127.0.0.1:5190:80"
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/api/v1/healthz"]
+      interval: 10s
+      timeout: 4s
+      retries: 6

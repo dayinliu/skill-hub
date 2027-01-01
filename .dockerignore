@@ -1,0 +1,19 @@
+# Docker 构建上下文瘦身（context=仓库根）
+.git
+data
+tasks
+docs
+web/node_modules
+web/dist
+server/data
+*.md
+*.tar.gz
+# 凭据防线：任何环境口令文件不得进入构建上下文/镜像
+.env
+admin.env
+*.env
+**/*.env
+**/.env
+deploy/certs
+deploy/data
+deploy/cloud/data

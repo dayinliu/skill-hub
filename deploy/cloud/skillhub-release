@@ -1,0 +1,80 @@
+#!/bin/bash
+set -Eeuo pipefail
+umask 077
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+cd /opt/skillhub
+exec 9>/run/lock/skillhub-release.lock
+flock -n 9
+check() {
+  python3 smoke.py http://127.0.0.1:5190
+}
+# 唯一管理员凭据 /opt/skillhub/admin.env（与版本 .env 相互独立）：
+# deploy/rollback 在任何停机动作之前强制校验——缺失、空口令或权限过宽一律拒绝，
+# 旧实例继续运行不受影响（保护回滚路径）。该文件由运维维护，本脚本从不改写或删除，
+# 备份仅打包 data/，凭据不进备份。校验失败信息不含口令内容。
+require_admin_env() {
+  local f=admin.env mode pw first last
+  [[ -f $f ]] || { echo "missing /opt/skillhub/$f (BOOTSTRAP_ADMIN_USERNAME/PASSWORD) - refusing before any downtime" >&2; exit 1; }
+  mode=$(stat -c %a "$f")
+  if (( 8#$mode & 8#077 )); then
+    echo "/opt/skillhub/$f mode $mode too open - run: chmod 600 $f" >&2
+    exit 1
+  fi
+  # Docker Compose env_file semantics: the LAST BOOTSTRAP_ADMIN_PASSWORD=
+  # assignment wins. awk is a single process (no pipeline) so pipefail/set -e
+  # cannot misfire; the value is only tested for emptiness, never echoed.
+  pw=$(awk '/^BOOTSTRAP_ADMIN_PASSWORD=/{v=$0} END{ if (v != "") { sub(/^BOOTSTRAP_ADMIN_PASSWORD=/, "", v); sub(/\r$/, "", v); print v } }' "$f")
+  if [[ ${#pw} -ge 2 ]]; then
+    first=${pw:0:1} last=${pw: -1}
+    if [[ ( $first == '"' && $last == '"' ) || ( $first == "'" && $last == "'" ) ]]; then
+      pw=${pw:1:${#pw}-2}
+    fi
+  fi
+  if [[ -z $(printf '%s' "$pw" | tr -d '[:space:]') ]]; then
+    echo "/opt/skillhub/$f must define a non-empty BOOTSTRAP_ADMIN_PASSWORD - refusing before any downtime" >&2
+    exit 1
+  fi
+}
+apply() {
+  VERSION="$1" docker compose up -d --force-recreate --no-build --pull never --wait --wait-timeout 100 && check
+}
+read -r action
+case "$action" in
+  deploy|rollback) require_admin_env ;;
+esac
+current=$(cat current 2>/dev/null || true)
+case "$action" in
+  check) check; exit ;;
+  rollback) version=$(cat previous) ;;
+  deploy)
+    read -r version
+    read -r digest
+    [[ $version =~ ^[0-9a-f]{40}$ && $digest =~ ^[0-9a-f]{64}$ ]]
+    tmp=$(mktemp)
+    trap 'rm -f "$tmp"' EXIT
+    head -c 268435456 > "$tmp"
+    echo "$digest  $tmp" | sha256sum -c -
+    docker load -i "$tmp"
+    for svc in app web; do
+      docker tag "skillhub-$svc:latest" "skillhub-$svc:$version"
+    done ;;
+  *) exit 2 ;;
+esac
+[[ $version =~ ^[0-9a-f]{40}$ ]]
+if [[ -n $current ]]; then
+  [[ $current =~ ^[0-9a-f]{40}$ ]]
+  VERSION="$current" docker compose stop app
+  if ! tar -czf "backups/$(date -u +%Y%m%d-%H%M%S).tgz" data; then
+    VERSION="$current" docker compose start app
+    exit 1
+  fi
+fi
+if apply "$version"; then
+  if [[ -n $current && $current != "$version" ]]; then echo "$current" > previous; fi
+  echo "$version" > current
+  echo "VERSION=$version" > .env
+  echo "Active SkillHub version $version"
+else
+  if [[ -n $current ]]; then apply "$current"; fi
+  exit 1
+fi

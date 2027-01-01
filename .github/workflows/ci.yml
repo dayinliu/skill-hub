@@ -1,0 +1,41 @@
+name: SkillHub CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: python -m pip install pytest
+      - run: cd cli && python -m pytest -q
+      - run: python -m unittest discover -s tests -p 'test_*.py'
+      - run: cd server && go test ./...
+      - run: cd web && npm ci && npm run test:unit && npm run build
+      - run: cd web && npx playwright install --with-deps chromium && npm run test:e2e
+      - name: Build production images
+        run: |
+          docker build --provenance=false -f deploy/Dockerfile --build-arg GOPROXY=https://proxy.golang.org,direct -t skillhub-app .
+          docker build --provenance=false -f deploy/Dockerfile.nginx --build-arg NGINX_CONF=deploy/cloud/nginx.conf -t skillhub-web .
+          docker save skillhub-app skillhub-web | gzip -1 > images.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: skillhub-images
+          path: images.tar.gz
+          retention-days: 14

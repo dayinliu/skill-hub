@@ -1,0 +1,21 @@
+# skill-hub
+data/
+.e2e-data/
+.perf-data/
+node_modules/
+dist/
+web-dist/
+test-results/
+playwright-report/
+web/tests/e2e/visual-screenshots/
+__pycache__/
+*.pyc
+.env
+admin.env
+/deploy/certs/
+*.local
+
+
+# 本地日志与打包产物（曾误跟踪 jmeter.log / skill-hub-rel-v0.4.0.tar.gz）
+*.log
+/*.tar.gz

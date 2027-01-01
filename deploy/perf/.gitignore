@@ -1,0 +1,5 @@
+# 本地压测产物（勿提交）
+.perf-data/
+results/
+*.jtl
+*.log

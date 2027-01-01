@@ -1,0 +1,53 @@
+# skill-hub 生产编排（对外端口默认 8088，TLS 证书经 TLS_CERTS_DIR 挂载）
+# 用法：
+#   首次部署:  TAG=v0.1.0 WEB_PORT=8088 docker compose up -d
+#   升级/回滚: TAG=v0.2.0 WEB_PORT=8088 docker compose up -d   # 回滚=改回旧 TAG 重启，数据卷不动
+#
+# 管理员说明（2026-12 起注册不再产生管理员）：管理员唯一来源是启动时的
+# BOOTSTRAP_ADMIN_PASSWORD（用户名 BOOTSTRAP_ADMIN_USERNAME，默认 admin）——
+# 监听前事务内创建/同步该账号并降级其余管理员。生产必须提供非空口令
+# （可用本目录 .env 注入，该文件已被 .gitignore 忽略，勿提交）；口令为空时
+# 服务跳过同步，新库无管理员，已有管理员保留。云端 /opt/skillhub 用 deploy/cloud 的
+# admin.env 方案，与本文件无关。
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: skill-hub-app:${TAG:-latest}
+    environment:
+      - PORT=8080
+      - DATA_DIR=/data
+      - GIN_MODE=release
+      - TZ=Asia/Shanghai
+      - BOOTSTRAP_ADMIN_USERNAME=${BOOTSTRAP_ADMIN_USERNAME:-admin}
+      - BOOTSTRAP_ADMIN_PASSWORD=${BOOTSTRAP_ADMIN_PASSWORD:-}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+    volumes:
+      - ./data:/data          # 单一数据卷 = 备份/恢复单元
+    expose:
+      - "8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/api/v1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  nginx:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.nginx
+    image: skill-hub-web:${TAG:-latest}
+    ports:
+      - "${WEB_PORT:-8088}:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      # TLS 证书目录：默认 ./certs，须含 fullchain.pem 与 privkey.pem（自备或 ACME 签发）。
+      # 目录可经环境变量覆盖，例如：TLS_CERTS_DIR=/opt/certs docker compose up -d
+      - ${TLS_CERTS_DIR:-./certs}:/etc/nginx/certs:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped

@@ -1,0 +1,220 @@
+/*
+ * Skill Hub C 全站设计基线（prototype.html 用户确认 v1）
+ * 浅色：雾白底 / 墨绿主色；深色：炭黑底 / 薄荷绿主色。
+ * 默认跟随系统，手动选择持久化（见 composables/theme.ts）。
+ * 主题覆盖代码（hljs）、表格与对话框（Element Plus 变量映射）。
+ */
+
+:root {
+  /* ---- 原型色板（浅色） ---- */
+  --ink: #172524;
+  --bg: #f6f8f7;
+  --paper: #ffffff;
+  --line: #dee6e2;
+  --sub: #5c706b;
+  --green: #00795d;
+  --soft: #dff6eb;
+
+  /* ---- Element Plus 变量映射（浅色） ---- */
+  --el-color-primary: var(--green);
+  --el-color-primary-dark-2: #00614a;
+  --el-color-primary-light-3: #4ca18d;
+  --el-color-primary-light-5: #7fbcae;
+  --el-color-primary-light-7: #b2d6cd;
+  --el-color-primary-light-8: #cce4de;
+  --el-color-primary-light-9: #e5f1ef;
+  --el-bg-color: var(--paper);
+  --el-bg-color-page: var(--bg);
+  --el-bg-color-overlay: var(--paper);
+  --el-text-color-primary: var(--ink);
+  --el-text-color-regular: var(--ink);
+  --el-text-color-secondary: var(--sub);
+  --el-text-color-placeholder: #9db0aa;
+  --el-text-color-disabled: #b8c6c1;
+  --el-border-color: var(--line);
+  --el-border-color-light: var(--line);
+  --el-border-color-lighter: #e8efec;
+  --el-border-color-extra-light: #eef4f2;
+  --el-fill-color: #f0f5f3;
+  --el-fill-color-light: #f3f8f6;
+  --el-fill-color-lighter: #f6faf8;
+  --el-fill-color-blank: var(--paper);
+  --el-mask-color: rgba(23, 37, 36, 0.5);
+  --el-font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  color-scheme: light;
+}
+
+html.dark {
+  /* ---- 原型色板（深色：炭黑 + 薄荷绿） ---- */
+  --ink: #eef9f5;
+  --bg: #101816;
+  --paper: #182421;
+  --line: #30443e;
+  --sub: #abc0ba;
+  --green: #62dfb7;
+  --soft: #153c32;
+
+  /* ---- Element Plus 变量映射（深色） ---- */
+  --el-color-primary: var(--green);
+  --el-color-primary-dark-2: #4eb392;
+  --el-color-primary-light-3: #49a387;
+  --el-color-primary-light-5: #397b66;
+  --el-color-primary-light-7: #295446;
+  --el-color-primary-light-8: #204036;
+  --el-color-primary-light-9: #182c26;
+  --el-bg-color: var(--paper);
+  --el-bg-color-page: var(--bg);
+  --el-bg-color-overlay: #1c2a27;
+  --el-text-color-primary: var(--ink);
+  --el-text-color-regular: var(--ink);
+  --el-text-color-secondary: var(--sub);
+  --el-text-color-placeholder: #6d837e;
+  --el-text-color-disabled: #55645f;
+  --el-border-color: var(--line);
+  --el-border-color-light: var(--line);
+  --el-border-color-lighter: #283a35;
+  --el-border-color-extra-light: #22332e;
+  --el-fill-color: #1e2d29;
+  --el-fill-color-light: #22332e;
+  --el-fill-color-lighter: #263832;
+  --el-fill-color-blank: var(--paper);
+  --el-mask-color: rgba(8, 13, 12, 0.6);
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* ---- 暗色下 Element Plus 主色实心控件：薄荷绿底(#62dfb7)配深色字(#0e1714)，对比度约 11:1（WCAG AAA ≥8:1）----
+ * 仅覆盖实心填充控件（主按钮实心态 / 激活单选按钮 / 背景分页激活项）；
+ * plain / text / link 变体与非背景分页为浅底深字或深底薄荷字，保持原色即可读，不得覆盖。 */
+html.dark .el-button--primary:not(.is-plain):not(.is-link):not(.is-text),
+html.dark .el-button--primary:not(.is-plain):not(.is-link):not(.is-text):hover,
+html.dark .el-button--primary:not(.is-plain):not(.is-link):not(.is-text):focus,
+html.dark .el-button--primary:not(.is-plain):not(.is-link):not(.is-text):active {
+  color: #0e1714;
+}
+html.dark .el-radio-button.is-active .el-radio-button__original-radio:not(:disabled) + .el-radio-button__inner,
+html.dark .el-radio-button.is-active .el-radio-button__original-radio:not(:disabled) + .el-radio-button__inner:hover,
+html.dark .el-radio-button.is-active .el-radio-button__original-radio:not(:disabled) + .el-radio-button__inner:focus,
+html.dark .el-radio-button.is-active .el-radio-button__original-radio:not(:disabled) + .el-radio-button__inner:active,
+html.dark .el-radio-button__original-radio:checked + .el-radio-button__inner,
+html.dark .el-radio-button__original-radio:checked + .el-radio-button__inner:hover,
+html.dark .el-radio-button__original-radio:checked + .el-radio-button__inner:focus,
+html.dark .el-radio-button__original-radio:checked + .el-radio-button__inner:active {
+  color: #0e1714;
+}
+html.dark .el-pagination.is-background .el-pager li.is-active,
+html.dark .el-pagination.is-background .el-pager li.is-active:hover,
+html.dark .el-pagination.is-background .el-pager li.is-active:focus,
+html.dark .el-pagination.is-background .el-pager li.is-active:active {
+  color: #0e1714;
+}
+
+/* ---- 全局焦点可见（AC1 键盘可操作） ---- */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible,
+.el-button:focus-visible,
+.el-rate__item:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+
+/* ---- 代码块主题（浅色沿用 github.css，深色覆盖为炭黑底薄荷系） ---- */
+html.dark .hljs {
+  color: var(--ink);
+  background: transparent;
+}
+html.dark .hljs-comment,
+html.dark .hljs-quote {
+  color: #6f8a84;
+  font-style: italic;
+}
+html.dark .hljs-keyword,
+html.dark .hljs-selector-tag,
+html.dark .hljs-literal,
+html.dark .hljs-doctag,
+html.dark .hljs-name {
+  color: #62dfb7;
+}
+html.dark .hljs-string,
+html.dark .hljs-regexp,
+html.dark .hljs-addition,
+html.dark .hljs-attribute {
+  color: #a7d7a0;
+}
+html.dark .hljs-number,
+html.dark .hljs-symbol,
+html.dark .hljs-bullet,
+html.dark .hljs-template-variable,
+html.dark .hljs-template-tag {
+  color: #e8c47c;
+}
+html.dark .hljs-title,
+html.dark .hljs-title.class_,
+html.dark .hljs-title.function_,
+html.dark .hljs-section {
+  color: #9fd0ff;
+  font-weight: 600;
+}
+html.dark .hljs-built_in,
+html.dark .hljs-type,
+html.dark .hljs-selector-id,
+html.dark .hljs-selector-class {
+  color: #7fb8ff;
+}
+html.dark .hljs-variable,
+html.dark .hljs-attr,
+html.dark .hljs-params,
+html.dark .hljs-property {
+  color: #b8e6d2;
+}
+html.dark .hljs-meta,
+html.dark .hljs-link {
+  color: #9aa8a4;
+}
+html.dark .hljs-deletion {
+  color: #ff8f8f;
+}
+html.dark .hljs-emphasis {
+  font-style: italic;
+}
+html.dark .hljs-strong {
+  font-weight: 600;
+}
+html.dark .markdown-body pre,
+html.dark .markdown-body code,
+html.dark .preview-code {
+  background: #111c19;
+}
+html.dark .markdown-body {
+  color: var(--ink);
+}
+html.dark .markdown-body h1,
+html.dark .markdown-body h2,
+html.dark .markdown-body h3,
+html.dark .markdown-body h4 {
+  color: var(--ink);
+  border-color: var(--line);
+}
+html.dark .markdown-body a {
+  color: var(--green);
+}
+html.dark .markdown-body table th,
+html.dark .markdown-body table td {
+  border-color: var(--line);
+}
+html.dark .markdown-body blockquote {
+  color: var(--sub);
+  border-color: var(--line);
+}
+html.dark .markdown-body hr {
+  background: var(--line);
+}
